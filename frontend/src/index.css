@@ -1,111 +1,298 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #121816;
+  background: #eef0dc;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #eef0dc 0%, #f7f8ed 48%, #e4e8c9 100%);
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+a {
+  transition: 0.2s ease;
+}
+
+header {
+  padding: 3.5rem 1.5rem 2rem;
   text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
+  background: #121816;
+  color: #f7f8ed;
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  letter-spacing: -0.05em;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #232f2b;
+  border-bottom: 1px solid #6e7b3f;
+  box-shadow: 0 3px 12px rgb(18 24 22 / 18%);
+}
+
+nav a {
+  color: #b9c45f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  color: #f7f8ed;
+  text-decoration: underline;
+}
+
+nav span {
+  color: #f7f8ed;
+}
+
+nav button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  color: #121816;
+  background: #b9c45f;
+  border: 1px solid #b9c45f;
+  border-radius: 0.65rem;
+  line-height: 1.2;
+}
+
+nav button:hover:not(:disabled),
+nav button:focus-visible {
+  color: #f7f8ed;
+  background: #6e7b3f;
+}
+
+main {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+
+main > section > h2,
+main > article > h2 {
+  margin-top: 0;
+  color: #232f2b;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.blogposts {
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
+  gap: 1.25rem;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+.blogposts .kaart h2,
+.blogposts .kaart p {
+  font-weight: 400;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
+.projects > h2,
+.blogposts > h2,
+.projects > button,
+.blogposts > button,
+.projects > form,
+.blogposts > form,
+.projects > p[role="alert"],
+.projects > p[role="status"],
+.blogposts > p[role="alert"],
+.blogposts > p[role="status"] {
+  grid-column: 1 / -1;
+}
+
+.projects > button,
+.blogposts > button {
+  width: 100%;
+}
+
+.projects > div,
+.blogposts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.projects > div > button,
+.blogposts > div > button {
+  width: 100%;
+}
+
+.kaart,
+article {
+  padding: 1.4rem;
+  background: rgb(247 248 237 / 94%);
+  border: 1px solid #cbd2a3;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgb(18 24 22 / 12%);
+}
+
+.kaart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.kaart h2,
+article h2 {
+  margin-top: 0;
+  color: #232f2b;
+}
+
+.kaart p,
+article p {
+  line-height: 1.65;
+  color: #2f4a3a;
+}
+
+.kaart a,
+article a {
+  margin-top: auto;
+  color: #6e7b3f;
+  font-weight: 700;
+}
+
+.kaart a:hover,
+.kaart a:focus-visible,
+article a:hover,
+article a:focus-visible {
+  color: #232f2b;
+}
+
+button {
+  padding: 0.7rem 1rem;
+  color: #f7f8ed;
+  background: #2f4a3a;
+  border: 0;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover:not(:disabled),
+button:focus-visible {
+  background: #6e7b3f;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+form {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.5rem;
+  background: #f7f8ed;
+  border: 1px solid #cbd2a3;
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgb(18 24 22 / 10%);
+}
+
+form h2 {
+  margin: 0 0 0.5rem;
+  color: #232f2b;
+}
+
+form label {
+  display: grid;
+  gap: 0.35rem;
+  color: #2f4a3a;
+  font-weight: 700;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  color: #121816;
+  background: #ffffff;
+  border: 1px solid #aeb889;
+  border-radius: 0.55rem;
+}
+
+form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+  outline: 3px solid rgb(185 196 95 / 35%);
+  border-color: #6e7b3f;
+}
+
+[role="alert"] {
+  padding: 0.8rem 1rem;
+  color: #6b2424;
+  background: #fbeaea;
+  border: 1px solid #e6aaaa;
+  border-radius: 0.6rem;
+}
+
+[role="status"] {
+  padding: 0.8rem 1rem;
+  color: #2f4a3a;
+  background: #e7edc3;
+  border: 1px solid #b9c45f;
+  border-radius: 0.6rem;
+}
+
+footer {
+  padding: 2rem 1rem;
+  color: #2f4a3a;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 2.5rem 1rem 1.5rem;
   }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
+
+  main {
+    width: min(100% - 1rem, 1100px);
+    padding-top: 1.5rem;
   }
-}
-p {
-  margin: 0;
-}
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
+  nav {
+    gap: 0.5rem;
+  }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+  .kaart,
+  article,
+  form {
+    padding: 1rem;
+  }
 }
