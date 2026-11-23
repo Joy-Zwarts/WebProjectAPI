@@ -16,133 +16,133 @@ public class BlogpostsHttpTests : IClassFixture<TestWebApplicationFactory>
     }
 
     [Fact]
-    public async Task GetBlogposts_Publiek_GeeftSuccesvolleResponse()
+    public async Task GetBlogposts()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
 
-        // Act
+        // act
         var response = await client.GetAsync("/blogposts");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
-    public async Task GetBlogpost_OnbekendId_GeeftNotFound()
+    public async Task GetBlogpostNotFoundId()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
         const int onbekendBlogpostId = 999999;
 
-        // Act
+        // act
         var response = await client.GetAsync($"/blogposts/{onbekendBlogpostId}");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
-    public async Task GetBlogpost_BestaandId_GeeftOk()
+    public async Task GetBlogpostExistingId()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
-        var lijstResponse = await client.GetAsync("/blogposts");
-        Assert.Equal(HttpStatusCode.OK, lijstResponse.StatusCode);
+        var responseList = await client.GetAsync("/blogposts");
+        Assert.Equal(HttpStatusCode.OK, responseList.StatusCode);
 
-        var lijstJson = await lijstResponse.Content.ReadAsStringAsync();
-        using var lijstDocument = JsonDocument.Parse(lijstJson);
-        var bestaandBlogpostId = lijstDocument.RootElement
+        var jsonList = await responseList.Content.ReadAsStringAsync();
+        using var jsonParsed = JsonDocument.Parse(jsonList);
+        var ExistingBlogpostId = jsonParsed.RootElement
             .EnumerateArray()
             .First()
             .GetProperty("id")
             .GetInt32();
 
-        // Act
-        var response = await client.GetAsync($"/blogposts/{bestaandBlogpostId}");
+        // act
+        var response = await client.GetAsync($"/blogposts/{ExistingBlogpostId}");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]
-    public async Task PostBlogpost_ZonderAanmelding_GeeftUnauthorized()
+    public async Task PostBlogpostUnauthorized()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
         using var content = new StringContent(
             "{\"publicatiedatum\":\"2026-11-17T00:00:00Z\",\"inhoud\":\"Testblogpost\"}",
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var response = await client.PostAsync("/blogposts", content);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task PutBlogpost_ZonderAanmelding_GeeftUnauthorized()
+    public async Task PutBlogpostUnauthorized()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
         using var content = new StringContent(
             "{\"publicatiedatum\":\"2026-11-17T00:00:00Z\",\"inhoud\":\"Aangepaste testblogpost\"}",
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var response = await client.PutAsync("/blogposts/999999", content);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task DeleteBlogpost_ZonderAanmelding_GeeftUnauthorized()
+    public async Task DeleteBlogpostUnauthorized()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
 
-        // Act
+        // act
         var response = await client.DeleteAsync("/blogposts/999999");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
-    public async Task PostBlogpost_Editor_GeeftCreated()
+    public async Task PostBlogpostEditor()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
-        await LoginAsync(client, "editor@websiteapi.com", "Editor123!");
+        await LoginAndAuthorise(client, "editor@websiteapi.com", "Editor123!");
 
         using var content = new StringContent(
             "{\"publicatiedatum\":\"2026-11-17T00:00:00Z\",\"inhoud\":\"Blogpost aangemaakt door Editor\"}",
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var response = await client.PostAsync("/blogposts", content);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var responseJson = await response.Content.ReadAsStringAsync();
-        using var responseDocument = JsonDocument.Parse(responseJson);
+        using var responseParsed = JsonDocument.Parse(responseJson);
 
         Assert.Equal(
             "Blogpost aangemaakt door Editor",
-            responseDocument.RootElement.GetProperty("inhoud").GetString());
+            responseParsed.RootElement.GetProperty("inhoud").GetString());
     }
 
     [Fact]
-    public async Task PutBlogpost_Editor_GeeftNoContent()
+    public async Task PutBlogpostEditor()
     {
-        // Arrange
-        var testData = await MaakBlogpostAlsEditorAsync();
+        // arrange
+        var testData = await MakeBlogpostEditor();
         using var client = testData.Client;
         var blogpostId = testData.BlogpostId;
 
@@ -151,51 +151,51 @@ public class BlogpostsHttpTests : IClassFixture<TestWebApplicationFactory>
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var response = await client.PutAsync($"/blogposts/{blogpostId}", content);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     [Fact]
-    public async Task DeleteBlogpost_Editor_GeeftNoContent()
+    public async Task DeleteBlogpostEditor()
     {
-        // Arrange
-        var testData = await MaakBlogpostAlsEditorAsync();
+        // arrange
+        var testData = await MakeBlogpostEditor();
         using var client = testData.Client;
         var blogpostId = testData.BlogpostId;
 
-        // Act
+        // act
         var response = await client.DeleteAsync($"/blogposts/{blogpostId}");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     [Fact]
-    public async Task PostBlogpost_Editor_OngeldigeInhoud_GeeftBadRequest()
+    public async Task PostBlogpostEditorBadRequest()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
-        await LoginAsync(client, "editor@websiteapi.com", "Editor123!");
+        await LoginAndAuthorise(client, "editor@websiteapi.com", "Editor123!");
         using var content = new StringContent(
             "{\"publicatiedatum\":\"2026-11-17T00:00:00Z\",\"inhoud\":\"\"}",
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var response = await client.PostAsync("/blogposts", content);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Fact]
-    public async Task PutBlogpost_Editor_WijzigingIsDaarnaZichtbaar()
+    public async Task PutBlogpostEditorShowsChange()
     {
-        // Arrange
-        var testData = await MaakBlogpostAlsEditorAsync();
+        // arrange
+        var testData = await MakeBlogpostEditor();
         using var client = testData.Client;
         var blogpostId = testData.BlogpostId;
         using var content = new StringContent(
@@ -203,11 +203,11 @@ public class BlogpostsHttpTests : IClassFixture<TestWebApplicationFactory>
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var updateResponse = await client.PutAsync($"/blogposts/{blogpostId}", content);
         var getResponse = await client.GetAsync($"/blogposts/{blogpostId}");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.NoContent, updateResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
         using var updatedDocument = JsonDocument.Parse(await getResponse.Content.ReadAsStringAsync());
@@ -215,26 +215,26 @@ public class BlogpostsHttpTests : IClassFixture<TestWebApplicationFactory>
     }
 
     [Fact]
-    public async Task DeleteBlogpost_Editor_VerwijderdBlogpostGeeftNotFound()
+    public async Task DeleteBlogpostEditorNotFound()
     {
-        // Arrange
-        var testData = await MaakBlogpostAlsEditorAsync();
+        // arrange
+        var testData = await MakeBlogpostEditor();
         using var client = testData.Client;
         var blogpostId = testData.BlogpostId;
 
-        // Act
+        // act
         var deleteResponse = await client.DeleteAsync($"/blogposts/{blogpostId}");
         var getResponse = await client.GetAsync($"/blogposts/{blogpostId}");
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, getResponse.StatusCode);
     }
 
-    private async Task<(HttpClient Client, int BlogpostId)> MaakBlogpostAlsEditorAsync()
+    private async Task<(HttpClient Client, int BlogpostId)> MakeBlogpostEditor()
     {
         var client = _factory.CreateClient();
-        await LoginAsync(client, "editor@websiteapi.com", "Editor123!");
+        await LoginAndAuthorise(client, "editor@websiteapi.com", "Editor123!");
 
         using var content = new StringContent(
             "{\"publicatiedatum\":\"2026-11-17T00:00:00Z\",\"inhoud\":\"Blogpost voor PUT of DELETE\"}",
@@ -251,7 +251,7 @@ public class BlogpostsHttpTests : IClassFixture<TestWebApplicationFactory>
         return (client, blogpostId);
     }
 
-    private static async Task LoginAsync(HttpClient client, string email, string password)
+    private static async Task LoginAndAuthorise(HttpClient client, string email, string password)
     {
         using var loginContent = new StringContent(
             JsonSerializer.Serialize(new { email, password }),

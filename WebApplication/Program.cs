@@ -41,7 +41,7 @@ builder.Services.AddIdentityApiEndpoints<User>()
 builder.Services.AddAuthentication();
 
 builder.Services.AddAuthorizationBuilder()
-    .AddPolicy("CanEditProjects", policy =>
+    .AddPolicy("CanEdit", policy =>
         policy.RequireRole("Editor", "Admin"));
 
 var app = builder.Build();
@@ -62,7 +62,3 @@ app.MapBlogpostEndpoints();
 await DbSeeder.SeedAsync(app.Services);
 
 app.Run();
-
-public partial class Program
-{
-}

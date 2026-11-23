@@ -83,7 +83,7 @@ public static class ProjectEndpoints
             };
 
             return Results.Created($"/projects/{project.Id}", response);  
-        }).RequireAuthorization("CanEditProjects");
+        }).RequireAuthorization("CanEdit");
 
         app.MapPut("/projects/{id:int}", async (int id, UpdateProjectRequest request, AppDbContext db) =>
         {
@@ -105,7 +105,7 @@ public static class ProjectEndpoints
             await db.SaveChangesAsync();
 
             return Results.NoContent();
-        }).RequireAuthorization("CanEditProjects");
+        }).RequireAuthorization("CanEdit");
         
         app.MapDelete("/projects/{id:int}", async (int id, AppDbContext db) =>
         {
@@ -118,6 +118,6 @@ public static class ProjectEndpoints
             await db.SaveChangesAsync();
 
             return Results.NoContent();
-        }).RequireAuthorization("CanEditProjects");
+        }).RequireAuthorization("CanEdit");
     }
 }

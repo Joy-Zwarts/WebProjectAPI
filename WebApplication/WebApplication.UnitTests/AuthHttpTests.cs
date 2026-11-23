@@ -16,9 +16,9 @@ public class AuthHttpTests : IClassFixture<TestWebApplicationFactory>
     }
 
     [Fact]
-    public async Task RegisterNieuweGebruiker_GeeftOkEnLoginWerkt()
+    public async Task RegisterNieuweGebruiker()
     {
-        // Arrange
+        // arrange
         using var client = _factory.CreateClient();
         var email = $"test-{Guid.NewGuid():N}@example.com";
         const string password = "Test123!";
@@ -32,12 +32,12 @@ public class AuthHttpTests : IClassFixture<TestWebApplicationFactory>
             Encoding.UTF8,
             "application/json");
 
-        // Act
+        // act
         var registerResponse = await client.PostAsync(
             "/auth/register",
             registerContent);
 
-        // Assert
+        // assert
         Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
 
         using var loginContent = new StringContent(
