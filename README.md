@@ -86,3 +86,17 @@ policy.RequireRole("Editor", "Admin")
 ```
 
 Een gewone gebruiker is wel ingelogd, maar krijgt geen schrijfrechten.
+
+### CRUD Routes
+
+| CRUD Route | Toegang |
+|---|---|
+| MapGet Blogposts | geen rol |
+| MapGet Blogposts ID | geen rol |
+| MapPut Blogposts ID | `Admin`,`Editor` |
+| MapDelete Blogposts ID | `Admin`,`Editor` |
+| MapGet Projects | geen rol |
+| MapGet Projects ID | geen rol |
+| MapPost Projects | `Admin`,`Editor` |
+| MapPut Projects ID | `Admin`,`Editor` |
+| MapDelete Projects ID | `Admin`,`Editor` |
