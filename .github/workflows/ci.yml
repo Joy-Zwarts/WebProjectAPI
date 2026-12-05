@@ -1,0 +1,32 @@
+﻿name: WebsiteAPI CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: .NET SDK instellen
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Backendtests uitvoeren
+        run: dotnet test WebApplication.slnx -c Release
+
+      - name: Node.js instellen
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Frontend bouwen
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
