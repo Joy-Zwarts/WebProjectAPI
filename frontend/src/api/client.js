@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:5224";
+const API_BASE = "";
 
 export class ApiError extends Error {
   constructor(status, message) {
