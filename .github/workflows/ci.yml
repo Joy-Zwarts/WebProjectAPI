@@ -45,3 +45,39 @@ jobs:
         run: |
           npm ci
           npm run build
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: Aanmelden bij Azure Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: API-image bouwen en pushen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: |
+            ${{ secrets.ACR_LOGIN_SERVER }}/websiteapi-api:${{ github.sha }}
+            ${{ secrets.ACR_LOGIN_SERVER }}/websiteapi-api:latest
+
+      - name: Frontend-image bouwen en pushen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile.frontend
+          push: true
+          tags: |
+            ${{ secrets.ACR_LOGIN_SERVER }}/websiteapi-web:${{ github.sha }}
+            ${{ secrets.ACR_LOGIN_SERVER }}/websiteapi-web:latest
