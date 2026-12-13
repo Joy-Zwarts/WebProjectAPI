@@ -43,6 +43,23 @@ Swagger staat op:
 http://localhost:5224/swagger/index.html
 ```
 
+## Frontend starten
+
+Open een tweede terminal in de frontendmap:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open daarna de URL die Vite toont, meestal:
+
+```text
+http://localhost:5173
+```
+
+
 ## PostgreSQL-databases
 
 De applicatie gebruikt de normale database:
