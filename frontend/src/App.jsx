@@ -20,7 +20,7 @@ export default function App() {
   return (
     <>
       <header>
-        <h1>Mijn portfolio - test</h1>
+        <h1>Mijn portfolio</h1>
       </header>
 
       <nav>
