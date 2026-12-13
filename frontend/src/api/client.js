@@ -27,43 +27,28 @@ export async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, request);
 
   if (!response.ok) {
-    let message = `Aanvraag mislukt (${response.status}).`;
+    let message = "Aanvraag mislukt.";
 
     if (response.status === 401) {
       message = "Je bent niet ingelogd. Log eerst in.";
-    }
-
-    if (response.status === 403) {
+    } else if (response.status === 403) {
       message =
         "Je hebt onvoldoende rechten. Alleen Editor of Admin mag dit uitvoeren.";
     }
 
     try {
       const errorData = await response.json();
-
-      if (errorData?.title) {
-        message = errorData.title;
-      }
-
-      if (errorData?.detail) {
-        message = errorData.detail;
-      }
+      if (errorData?.title) message = errorData.title;
+      if (errorData?.detail) message = errorData.detail;
     } catch {
-      // Geen JSON-foutmelding beschikbaar.
+      // Er was geen JSON-foutbericht.
     }
 
-    throw new ApiError(response.status, message);
+    throw new ApiError(
+      response.status,
+      `Foutcode ${response.status}: ${message}`
+    );
   }
 
-  if (response.status === 204) {
-    return null;
-  }
-
-  const text = await response.text();
-
-  if (!text) {
-    return null;
-  }
-
-  return JSON.parse(text);
+  return response.status === 204 ? null : response.json();
 }

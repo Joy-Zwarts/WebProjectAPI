@@ -10,7 +10,7 @@ import {
 } from "../api/projects.js";
 
 export default function ProjectsPage() {
-  const { canEdit } = useAuth();
+  const { user } = useAuth();
   const [projects, setProjects] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
@@ -27,28 +27,38 @@ export default function ProjectsPage() {
   }
 
   useEffect(() => {
-    const controller = new AbortController();
+  const controller = new AbortController();
+  let cancelled = false;
 
-    async function load() {
-      try {
-        const data = await getProjects(controller.signal);
+  async function load() {
+    try {
+      const data = await getProjects(controller.signal);
 
-        if (controller.signal.aborted) return;
+      if (cancelled || controller.signal.aborted) {
+        return;
+      }
 
-        setProjects(data);
-        setStatus(data.length ? "success" : "empty");
-      } catch (loadError) {
-        if (loadError.name !== "AbortError") {
-          setError(loadError.message);
-          setStatus("error");
-        }
+      setProjects(data);
+      setStatus(data.length ? "success" : "empty");
+    } catch (loadError) {
+      if (
+        !cancelled &&
+        !controller.signal.aborted &&
+        loadError.name !== "AbortError"
+      ) {
+        setError(loadError.message);
+        setStatus("error");
       }
     }
+  }
 
-    load();
+  load();
 
-    return () => controller.abort();
-  }, []);
+  return () => {
+    cancelled = true;
+    controller.abort();
+  };
+}, []);
 
   async function saveProject(project) {
     setBusy(true);
@@ -108,7 +118,7 @@ export default function ProjectsPage() {
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
 
-      {canEdit && (
+      {user && (
         <>
           <button type="button" onClick={() => setEditing(null)} disabled={busy}>
             Nieuw project
@@ -130,7 +140,7 @@ export default function ProjectsPage() {
         projects.map((project) => (
           <div key={project.id}>
             <ProjectCard project={project} />
-            {canEdit && (
+            {user && (
               <>
                 <button
                   type="button"

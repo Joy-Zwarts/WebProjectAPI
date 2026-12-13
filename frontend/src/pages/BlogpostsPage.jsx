@@ -10,7 +10,7 @@ import {
 } from "../api/blogposts.js";
 
 export default function BlogpostsPage() {
-  const { canEdit } = useAuth();
+  const { user } = useAuth();
   const [blogposts, setBlogposts] = useState([]);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
@@ -99,7 +99,7 @@ export default function BlogpostsPage() {
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
 
-      {canEdit && (
+      {user && (
         <>
           <button type="button" onClick={() => setEditing(null)} disabled={busy}>
             Nieuwe blogpost
@@ -121,7 +121,7 @@ export default function BlogpostsPage() {
         blogposts.map((blogpost) => (
           <div key={blogpost.id}>
             <BlogpostCard blogpost={blogpost} />
-            {canEdit && (
+            {user && (
               <>
                 <button
                   type="button"
